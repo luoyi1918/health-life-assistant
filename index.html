@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F6FB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="健康生活助手">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<title>健康生活助手</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:#F3F6FB;
+    color:#16233A;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-size:15px;
+    line-height:1.45;
+  }
+  .app{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px 46px;display:flex;flex-direction:column;gap:13px}
+  .card{
+    background:#fff;border:1px solid #EFF3FA;border-radius:20px;padding:18px;
+    box-shadow:0 6px 18px rgba(28,64,120,.055);
+  }
+  h2{margin:0;font-size:16px;font-weight:700;letter-spacing:.2px}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;padding:0;color:inherit}
+  .hidden{display:none !important}
+
+  /* ---------- header ---------- */
+  .hd{display:flex;align-items:center;gap:14px}
+  .avatar{
+    width:56px;height:56px;flex:0 0 auto;border-radius:50%;
+    background:linear-gradient(160deg,#F0FBF3,#DFF4E6);
+    display:grid;place-items:center;font-size:29px;line-height:1;
+    box-shadow:inset 0 0 0 2px #D6EFDF;
+  }
+  .who{flex:1;min-width:0}
+  .brand{margin:0 0 4px;font-size:11px;font-weight:600;color:#93A6BF;letter-spacing:1.2px;line-height:1.2}
+  .name-row{display:flex;align-items:center;gap:9px;min-width:0}
+  .name-row h1{
+    margin:0;font-size:18.5px;font-weight:700;letter-spacing:.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+  }
+  .edit-btn{
+    flex:0 0 auto;font-size:11.5px;font-weight:600;color:#2E9BFF;
+    background:#EDF6FF;border:1px solid #DCEDFF;border-radius:99px;
+    padding:4px 10px 5px;line-height:1;
+  }
+  .edit-btn:active{background:#E1EFFF}
+  .hd-sub{margin:5px 0 0;font-size:12px;color:#8A9BB2;letter-spacing:.2px}
+  .nick-editor{display:flex;gap:8px;margin-top:10px}
+  .nick-editor input{
+    flex:1;min-width:0;border:1px solid #DCE6F5;border-radius:11px;padding:9px 12px;
+    font-size:14px;font-family:inherit;color:#16233A;background:#F8FBFF;outline:none;
+  }
+  .nick-editor input:focus{border-color:#8FC8FF;background:#fff;box-shadow:0 0 0 3px rgba(46,155,255,.12)}
+  .mini-btn{
+    flex:0 0 auto;border-radius:11px;padding:9px 14px;font-size:13.5px;font-weight:600;
+    background:#F0F3F9;color:#5C6B80;
+  }
+  .mini-btn.save{background:linear-gradient(135deg,#3AA8FF,#1B7FE0);color:#fff}
+
+  /* ---------- section head ---------- */
+  .sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .tag{
+    font-size:11.5px;font-weight:600;color:#2E9BFF;background:#EAF4FF;
+    border-radius:99px;padding:4px 10px 5px;line-height:1;
+  }
+
+  /* ---------- water ---------- */
+  .water-body{display:flex;align-items:center;gap:6px}
+  .ring{position:relative;width:130px;height:130px;flex:0 0 auto}
+  .ring svg{display:block}
+  .ring-bar{transition:stroke-dashoffset .55s cubic-bezier(.4,.1,.2,1)}
+  .ring-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring-pct{font-size:24px;font-weight:800;color:#2E9BFF;letter-spacing:-.5px;line-height:1}
+  .ring-lbl{font-size:10.5px;color:#9AAABF;margin-top:5px;letter-spacing:.4px}
+  .water-stat{flex:1;min-width:0;padding-left:8px}
+  .water-num{display:flex;align-items:baseline;gap:3px;color:#16233A}
+  .water-num b{font-size:37px;font-weight:800;letter-spacing:-1px;line-height:1}
+  .water-num span{font-size:13px;color:#93A4BA;font-weight:600}
+  .water-num em{font-size:13px;color:#93A4BA;font-weight:600;font-style:normal}
+  .water-remain{margin:9px 0 0;font-size:13.5px;color:#2E9BFF;font-weight:600}
+  .water-remain.done{color:#2FA96F}
+  .cups{display:flex;gap:6px;margin-top:12px}
+  .cups i{
+    display:block;width:16px;height:7px;border-radius:4px;background:#E7EFFA;
+    transition:background .3s;
+  }
+  .cups i.on{background:#2E9BFF}
+  .cups-note{margin:8px 0 0;font-size:11.5px;color:#A3B2C6}
+
+  .btn-water{
+    width:100%;margin-top:15px;border-radius:15px;padding:15px 16px;
+    background:linear-gradient(135deg,#42ADFF,#1B7FE0);
+    color:#fff;font-size:16px;font-weight:700;letter-spacing:.4px;
+    box-shadow:0 9px 20px rgba(40,140,235,.26);
+    transition:transform .12s ease,box-shadow .2s;
+  }
+  .btn-water:active{transform:scale(.983);box-shadow:0 4px 12px rgba(40,140,235,.24)}
+
+  /* ---------- records ---------- */
+  .rec{list-style:none;margin:12px 0 0;padding:0}
+  .rec li{
+    display:flex;align-items:center;gap:10px;padding:9px 0;
+    border-top:1px dashed #EEF2F8;font-size:13px;
+  }
+  .rec li:first-child{border-top:0}
+  .rec .t{font-size:11.5px;color:#A0AFC3;font-variant-numeric:tabular-nums;flex:0 0 auto;min-width:38px}
+  .rec .d{flex:1;min-width:0;color:#3B4C63;line-height:1.35}
+  .rec .d small{color:#9AAABF;font-size:11.5px;margin-left:6px}
+  .rec .del{
+    flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+    background:#F5F7FB;color:#AEBBCE;font-size:17px;line-height:1;
+    display:grid;place-items:center;transition:background .15s,color .15s;
+  }
+  .rec .del:active{background:#FFE9E9;color:#E5484D}
+
+  /* ---------- exercise ---------- */
+  .pick-lbl{margin:0 0 9px;font-size:12px;color:#8C9DB4;letter-spacing:.3px}
+  .chips{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+  .chip{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    border:1.5px solid #E9EEF7;background:#F8FAFF;color:#7A8AA0;
+    border-radius:14px;padding:9px 2px 8px;font-size:12.5px;font-weight:600;line-height:1.1;
+    transition:transform .15s,background .18s,border-color .18s,color .18s;
+  }
+  .chip .ei{font-size:17px;line-height:1}
+  .chip:active{transform:scale(.95)}
+
+  .add-box{
+    margin-top:11px;padding:12px;border-radius:16px;
+    background:#F8FBFF;border:1px solid #ECF2FA;
+  }
+  .fields{display:flex;gap:9px}
+  .field{
+    flex:1;min-width:0;display:block;background:#fff;
+    border:1px solid #E6EDF7;border-radius:13px;padding:8px 12px 9px;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  .field:focus-within{border-color:#9CCEFF;box-shadow:0 0 0 3px rgba(46,155,255,.10)}
+  .field span{display:block;font-size:11px;color:#98A8BC;letter-spacing:.4px;line-height:1.3}
+  .field .in{display:flex;align-items:baseline;gap:4px}
+  .field .in input{
+    flex:1;min-width:0;width:100%;border:0;background:transparent;outline:none;padding:3px 0 0;
+    font-size:19px;font-weight:700;color:#16233A;font-family:inherit;
+  }
+  .field .in input::placeholder{font-weight:500;color:#C3CEDA;font-size:16px}
+  .field .in em{flex:0 0 auto;font-style:normal;font-size:12px;color:#9AAABF;font-weight:500}
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]{-moz-appearance:textfield;appearance:textfield}
+
+  .add-ex-btn{
+    width:100%;margin-top:11px;border-radius:13px;padding:12px 14px;
+    font-size:14.5px;font-weight:700;letter-spacing:.4px;color:#fff;
+    background:linear-gradient(135deg,#42ADFF,#1B7FE0);
+    box-shadow:0 7px 16px rgba(40,140,235,.22);
+    transition:transform .12s;
+  }
+  .add-ex-btn:active{transform:scale(.985)}
+
+  .ex{
+    border:1px solid #EEF3FA;background:#FBFDFF;border-radius:16px;
+    padding:13px 14px 6px;margin-top:11px;
+  }
+  .ex-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .ex-name{font-size:14.5px;font-weight:700;color:#1B2A41}
+  .ex-sum{
+    margin-left:auto;font-size:12px;font-weight:600;color:#7C8CA3;
+    white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .pace{margin:7px 0 0;font-size:11.5px;color:#9AAABF}
+  .pace b{font-size:13px;font-weight:700;letter-spacing:.2px}
+  .empty{
+    text-align:center;color:#A2B1C5;font-size:13px;padding:22px 0 14px;
+  }
+  .empty .ico{display:block;font-size:22px;margin-bottom:6px;opacity:.7}
+
+  /* ---------- share ---------- */
+  .preview{
+    background:#EEF5FD;border:1px solid #E4EEFA;border-radius:16px;
+    padding:8px;
+  }
+  .preview img{width:100%;display:block;border-radius:12px;box-shadow:0 6px 18px rgba(28,64,120,.12)}
+  .save-btn{
+    width:100%;margin-top:12px;border-radius:14px;padding:13px;
+    background:#fff;border:1.5px solid #2E9BFF;color:#2E9BFF;
+    font-size:15px;font-weight:700;
+  }
+  .save-btn:active{background:#EFF7FF}
+  .hint{margin:9px 0 0;text-align:center;font-size:11px;color:#A6B4C7}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,10px);
+    background:rgba(24,40,64,.9);color:#fff;font-size:13px;font-weight:500;
+    padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;
+    transition:.24s;z-index:90;white-space:nowrap;max-width:80vw;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:360px){
+    .ring{width:112px;height:112px}
+    .water-num b{font-size:32px}
+    .cups i{width:13px}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- 顶部：头像 + 昵称 -->
+  <header class="card hd-card">
+    <div class="hd">
+      <div class="avatar">🌱</div>
+      <div class="who">
+        <p class="brand">健康生活助手</p>
+        <div class="name-row">
+          <h1 id="nickName">健康生活小助手</h1>
+          <button class="edit-btn" id="editNickBtn">编辑</button>
+        </div>
+        <p class="hd-sub" id="hdSub">12月10日 星期四</p>
+      </div>
+    </div>
+    <div class="nick-editor hidden" id="nickEditor">
+      <input id="nickInput" type="text" maxlength="16" placeholder="输入你的昵称">
+      <button class="mini-btn save" id="nickSave">保存</button>
+      <button class="mini-btn" id="nickCancel">取消</button>
+    </div>
+  </header>
+
+  <!-- 饮水 -->
+  <section class="card">
+    <div class="sec-hd">
+      <h2>今日饮水</h2>
+      <span class="tag">目标 2000 毫升</span>
+    </div>
+    <div class="water-body">
+      <div class="ring">
+        <svg width="130" height="130" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#E9F1FD" stroke-width="11"/>
+          <circle class="ring-bar" id="ringBar" cx="60" cy="60" r="52" fill="none"
+                  stroke="#2E9BFF" stroke-width="11" stroke-linecap="round"
+                  stroke-dasharray="326.7" stroke-dashoffset="326.7"
+                  transform="rotate(-90 60 60)"/>
+        </svg>
+        <div class="ring-mid">
+          <div class="ring-pct" id="wPct">0%</div>
+          <div class="ring-lbl">目标完成</div>
+        </div>
+      </div>
+      <div class="water-stat">
+        <div class="water-num"><b id="wTotal">0</b><em>/ 2000 毫升</em></div>
+        <p class="water-remain" id="wRemain">还差 2000 毫升</p>
+        <div class="cups" id="cups"></div>
+        <p class="cups-note" id="cupsNote">已喝 0 / 8 杯</p>
+      </div>
+    </div>
+    <button class="btn-water" id="addWaterBtn">＋ 喝一杯 · 250 毫升</button>
+    <ul class="rec" id="waterList"></ul>
+  </section>
+
+  <!-- 运动 -->
+  <section class="card">
+    <div class="sec-hd">
+      <h2>今日运动</h2>
+    </div>
+
+    <p class="pick-lbl">选择运动项目</p>
+    <div class="chips" id="chips"></div>
+
+    <div class="add-box">
+      <div class="fields">
+        <label class="field" id="kmField">
+          <span>运动距离</span>
+          <div class="in">
+            <input id="kmIn" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autocomplete="off">
+            <em>公里</em>
+          </div>
+        </label>
+        <label class="field">
+          <span>运动时长</span>
+          <div class="in">
+            <input id="minIn" type="number" inputmode="decimal" step="0.1" min="0" placeholder="0" autocomplete="off">
+            <em>分钟</em>
+          </div>
+        </label>
+      </div>
+      <button type="button" class="add-ex-btn" id="addExBtn">＋ 记录 跑步</button>
+    </div>
+
+    <div id="exList"></div>
+  </section>
+
+  <!-- 记录卡 -->
+  <section class="card">
+    <div class="sec-hd">
+      <h2>今日记录卡</h2>
+      <span class="tag" id="cardDateTag">今天</span>
+    </div>
+    <div class="preview"><img id="cardImg" alt="今日记录卡"></div>
+    <button class="save-btn" id="saveBtn">保存图片</button>
+    <p class="hint">手机端也可长按上方图片保存到相册</p>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 基础配置 ================= */
+  var TYPES = [
+    {key:'run',     name:'跑步', dist:true},
+    {key:'walk',    name:'散步', dist:true},
+    {key:'bike',    name:'骑行', dist:true},
+    {key:'stretch', name:'拉伸', dist:false},
+    {key:'yoga',    name:'瑜伽', dist:false}
+  ];
+  var DEFAULT_NICK = '健康生活小助手';
+  var TARGET = 2000, CUP = 250, CUPS = 8;
+  var KEY = 'health_life_assistant_v1';
+
+  /* 五个互相区分明显的颜色，首次打开随机分配，之后固定不再变化 */
+  var PALETTE = ['#FF7043','#34B27B','#7C6CF0','#F0A63C','#18B6C9'];
+
+  /* ================= 工具 ================= */
+  function pad2(n){ return n<10 ? '0'+n : ''+n; }
+  function todayStr(d){ d = d || new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+  function dateLabel(){
+    var d = new Date();
+    var wd = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];
+    return (d.getMonth()+1)+'月'+d.getDate()+'日 '+wd;
+  }
+  function hm(ts){ var d = new Date(ts); return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+  function num(n){
+    var v = Math.round(n*100)/100;
+    return String(v);
+  }
+  function hexA(hex, a){
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
+  }
+  function paceText(min, km){
+    if(!(km > 0) || !(min > 0)) return '—';
+    var sec = Math.round(min*60/km);
+    var m = Math.floor(sec/60), s = sec % 60;
+    return m+"'"+pad2(s)+'"';
+  }
+
+  /* ================= 状态 ================= */
+  var state;
+
+  function makeColors(){
+    var pool = PALETTE.slice();
+    for(var i = pool.length-1; i > 0; i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    var out = {};
+    TYPES.forEach(function(t, idx){ out[t.key] = pool[idx % pool.length]; });
+    return out;
+  }
+
+  function load(){
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e){ d = null; }
+    if(!d || typeof d !== 'object') d = {};
+    if(typeof d.nickname !== 'string' || !d.nickname.trim()) d.nickname = DEFAULT_NICK;
+    if(!d.colors || typeof d.colors !== 'object') d.colors = {};
+    var okColors = TYPES.every(function(t){ return /^#[0-9a-fA-F]{6}$/.test(d.colors[t.key] || ''); });
+    if(!okColors) d.colors = makeColors();
+    if(!Array.isArray(d.water)) d.water = [];
+    if(!Array.isArray(d.ex)) d.ex = [];
+    if('visible' in d) delete d.visible;
+    /* 跨天自动清空当天记录，昵称与配色保留 */
+    if(d.date !== todayStr()){ d.date = todayStr(); d.water = []; d.ex = []; }
+    return d;
+  }
+
+  function persist(){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+  }
+
+  function colorOf(key){
+    var c = (state.colors && state.colors[key]) || '#5B8DFF';
+    return /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#5B8DFF';
+  }
+  function typeOf(key){
+    for(var i=0;i<TYPES.length;i++){ if(TYPES[i].key === key) return TYPES[i]; }
+    return null;
+  }
+
+  /* ================= 计算 ================= */
+  function dayWater(){
+    return state.water.reduce(function(a,b){ return a + (Number(b.ml)||0); }, 0);
+  }
+  function recsOf(key){
+    return state.ex.filter(function(e){ return e.type === key; })
+      .sort(function(a,b){ return b.ts - a.ts; });
+  }
+  function sumOf(key){
+    var recs = recsOf(key), km = 0, min = 0;
+    recs.forEach(function(r){ km += Number(r.km)||0; min += Number(r.min)||0; });
+    return {recs:recs, km:km, min:min};
+  }
+  function groupList(){
+    return TYPES
+      .map(function(t){ var s = sumOf(t.key); s.type = t; return s; })
+      .filter(function(s){ return s.recs.length > 0; });
+  }
+
+  /* ================= 渲染：头部 ================= */
+  var el = {
+    nickName: document.getElementById('nickName'),
+    hdSub: document.getElementById('hdSub'),
+    nickEditor: document.getElementById('nickEditor'),
+    nickInput: document.getElementById('nickInput'),
+    wTotal: document.getElementById('wTotal'),
+    wPct: document.getElementById('wPct'),
+    wRemain: document.getElementById('wRemain'),
+    ringBar: document.getElementById('ringBar'),
+    cups: document.getElementById('cups'),
+    cupsNote: document.getElementById('cupsNote'),
+    waterList: document.getElementById('waterList'),
+    chips: document.getElementById('chips'),
+    exList: document.getElementById('exList'),
+    kmField: document.getElementById('kmField'),
+    kmIn: document.getElementById('kmIn'),
+    minIn: document.getElementById('minIn'),
+    addExBtn: document.getElementById('addExBtn'),
+    cardImg: document.getElementById('cardImg'),
+    cardDateTag: document.getElementById('cardDateTag'),
+    toast: document.getElementById('toast')
+  };
+
+  function renderHeader(){
+    el.nickName.textContent = state.nickname;
+    el.hdSub.textContent = dateLabel();
+    el.cardDateTag.textContent = dateLabel().split(' ')[0];
+  }
+
+  /* ================= 渲染：饮水 ================= */
+  function renderWater(){
+    var total = dayWater();
+    var pct = total > 0 ? Math.round(total / TARGET * 100) : 0;
+    var remain = Math.max(0, TARGET - total);
+
+    el.wTotal.textContent = total;
+    el.wPct.textContent = pct + '%';
+    if(remain > 0){
+      el.wRemain.textContent = '还差 ' + remain + ' 毫升';
+      el.wRemain.classList.remove('done');
+    } else {
+      el.wRemain.textContent = '今日目标已达成 🎉';
+      el.wRemain.classList.add('done');
+    }
+
+    var C = 2 * Math.PI * 52;
+    var shown = Math.min(100, pct);
+    el.ringBar.setAttribute('stroke-dashoffset', String(C * (1 - shown/100)));
+
+    var filled = Math.min(CUPS, Math.floor(total / CUP));
+    var html = '';
+    for(var i=0;i<CUPS;i++){ html += '<i class="'+(i<filled?'on':'')+'"></i>'; }
+    el.cups.innerHTML = html;
+    el.cupsNote.textContent = '已喝 ' + Math.min(filled, CUPS) + ' / ' + CUPS + ' 杯';
+
+    var recs = state.water.slice().sort(function(a,b){ return b.ts - a.ts; });
+    el.waterList.innerHTML = recs.map(function(w){
+      return '<li><span class="t">'+hm(w.ts)+'</span>'
+           + '<span class="d">'+(Number(w.ml)||0)+' 毫升</span>'
+           + '<button class="del" data-del="water" data-id="'+w.id+'" aria-label="撤销">×</button></li>';
+    }).join('');
+  }
+
+  /* ================= 渲染：运动 ================= */
+  var ICON = { run:'🏃', walk:'🚶', bike:'🚴', stretch:'🤸', yoga:'🧘' };
+  var pickedType = 'run';
+
+  function renderChips(){
+    el.chips.innerHTML = TYPES.map(function(t){
+      var on = t.key === pickedType, c = colorOf(t.key);
+      var style = on
+        ? 'background:' + hexA(c,.11) + ';border-color:' + c + ';color:' + c
+        : '';
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-key="' + t.key + '" style="' + style + '">'
+           + '<span class="ei">' + (ICON[t.key] || '') + '</span><span>' + t.name + '</span></button>';
+    }).join('');
+
+    var t = typeOf(pickedType) || TYPES[0];
+    el.kmField.classList.toggle('hidden', !t.dist);
+    el.addExBtn.textContent = '＋ 记录 ' + t.name;
+  }
+
+  function renderExercise(){
+    renderChips();
+
+    var list = groupList();
+
+    if(!list.length){
+      el.exList.innerHTML = '<div class="empty"><span class="ico">🏃</span>今日暂无运动记录</div>';
+      return;
+    }
+
+    el.exList.innerHTML = list.map(function(g){
+      var t = g.type, c = colorOf(t.key);
+      var sumTxt = t.dist
+        ? '今日合计 ' + num(g.km) + ' 公里 · ' + num(g.min) + ' 分钟'
+        : '今日合计 ' + num(g.min) + ' 分钟';
+
+      var head = '<div class="ex-top">'
+        + '<span class="dot" style="background:'+c+'"></span>'
+        + '<span class="ex-name">'+t.name+'</span>'
+        + '<span class="ex-sum">'+sumTxt+'</span>'
+        + '</div>';
+
+      var pace = '';
+      if(t.key === 'run'){
+        pace = '<p class="pace">今日平均配速 <b style="color:'+c+'">'+paceText(g.min, g.km)+'</b> /公里</p>';
+      }
+
+      var rows = g.recs.map(function(r){
+        var detail = t.dist
+          ? num(Number(r.km)||0) + ' 公里 · ' + num(Number(r.min)||0) + ' 分钟'
+          : num(Number(r.min)||0) + ' 分钟';
+        var extra = (t.key === 'run')
+          ? '<small>· 配速 ' + paceText(Number(r.min)||0, Number(r.km)||0) + '/公里</small>'
+          : '';
+        return '<li><span class="t">'+hm(r.ts)+'</span>'
+             + '<span class="d">'+detail+extra+'</span>'
+             + '<button class="del" data-del="ex" data-id="'+r.id+'" aria-label="撤销">×</button></li>';
+      }).join('');
+
+      return '<article class="ex" style="border-color:'+hexA(c,.16)+'">'+head+pace
+           + '<ul class="rec">'+rows+'</ul></article>';
+    }).join('');
+  }
+
+  /* ================= 记录卡导出 ================= */
+  var lastDataURL = '';
+
+  function drawCard(){
+    var total = dayWater();
+    var pct = total > 0 ? Math.round(total / TARGET * 100) : 0;
+    var remain = Math.max(0, TARGET - total);
+    var list = groupList();
+
+    var S = 2, W = 700, PAD = 44;
+    var waterTop = 128;
+    var waterBottom = waterTop + 198;
+    var exTitleBase = waterBottom + 42;
+    var groupsTop = exTitleBase + 26;
+
+    var blocks = [], cursor = groupsTop;
+    list.forEach(function(g){
+      var h = (g.type.key === 'run') ? 80 : 58;
+      blocks.push({g:g, top:cursor});
+      cursor += h;
+    });
+    if(!blocks.length) cursor = groupsTop + 46;
+
+    var H = cursor + 88;
+    var cv = document.createElement('canvas');
+    cv.width = W*S; cv.height = H*S;
+    var ctx = cv.getContext('2d');
+    ctx.scale(S, S);
+    ctx.textBaseline = 'alphabetic';
+
+    var FONT = '"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif';
+    function font(weight, size){ return weight + ' ' + size + 'px ' + FONT; }
+    function rr(x, y, w, h, r){
+      ctx.beginPath();
+      ctx.moveTo(x+r, y);
+      ctx.arcTo(x+w, y, x+w, y+h, r);
+      ctx.arcTo(x+w, y+h, x, y+h, r);
+      ctx.arcTo(x, y+h, x, y, r);
+      ctx.arcTo(x, y, x+w, y, r);
+      ctx.closePath();
+    }
+
+    /* 背景 */
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#F2F8FF');
+    bg.addColorStop(0.5, '#FBFDFF');
+    bg.addColorStop(1, '#FFFFFF');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    /* 顶部淡蓝装饰 */
+    var glow = ctx.createRadialGradient(W-60, 20, 10, W-60, 20, 300);
+    glow.addColorStop(0, 'rgba(46,155,255,.13)');
+    glow.addColorStop(1, 'rgba(46,155,255,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, 320);
+
+    /* 头像 */
+    ctx.beginPath();
+    ctx.arc(PAD+36, 68, 36, 0, Math.PI*2);
+    ctx.fillStyle = '#E9F7EE';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#D6EFDF';
+    ctx.stroke();
+    ctx.font = '38px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#000';
+    ctx.fillText('🌱', PAD+36, 81);
+    ctx.textAlign = 'left';
+
+    /* 昵称与日期 */
+    ctx.fillStyle = '#16233A';
+    ctx.font = font(700, 32);
+    ctx.fillText(state.nickname, PAD+92, 62, W - PAD*2 - 92);
+    ctx.fillStyle = '#8194AC';
+    ctx.font = font(400, 19);
+    ctx.fillText(dateLabel() + '  ·  健康生活助手', PAD+92, 96);
+
+    /* 分割线 */
+    function divider(y){
+      ctx.beginPath();
+      ctx.moveTo(PAD, y);
+      ctx.lineTo(W-PAD, y);
+      ctx.strokeStyle = '#EDF3FA';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    divider(122);
+
+    /* 饮水圆环 */
+    var cx = PAD + 60, cy = waterTop + 86, r = 52;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.strokeStyle = '#E9F1FD';
+    ctx.lineWidth = 11;
+    ctx.stroke();
+
+    if(pct > 0){
+      var end = -Math.PI/2 + Math.PI*2*Math.min(100, pct)/100;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, -Math.PI/2, end);
+      ctx.strokeStyle = '#2E9BFF';
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#2E9BFF';
+    ctx.font = font(800, 26);
+    ctx.fillText(pct + '%', cx, cy + 4);
+    ctx.fillStyle = '#9AAABF';
+    ctx.font = font(400, 15);
+    ctx.fillText('目标完成', cx, cy + 27);
+    ctx.textAlign = 'left';
+
+    /* 饮水数据 */
+    var tx = PAD + 136;
+    ctx.fillStyle = '#8A9AB1';
+    ctx.font = font(400, 18);
+    ctx.fillText('今日饮水', tx, waterTop + 50);
+
+    ctx.fillStyle = '#16233A';
+    ctx.font = font(800, 42);
+    var totalTxt = String(total);
+    ctx.fillText(totalTxt, tx, waterTop + 104);
+    var tw = ctx.measureText(totalTxt).width;
+    ctx.fillStyle = '#93A4BA';
+    ctx.font = font(600, 19);
+    ctx.fillText('/ 2000 毫升', tx + tw + 8, waterTop + 104);
+
+    ctx.font = font(600, 18);
+    if(remain > 0){
+      ctx.fillStyle = '#2E9BFF';
+      ctx.fillText('还差 ' + remain + ' 毫升', tx, waterTop + 142);
+    } else {
+      ctx.fillStyle = '#2FA96F';
+      ctx.fillText('今日目标已达成', tx, waterTop + 142);
+    }
+
+    /* 8 杯进度条 */
+    var filled = Math.min(CUPS, Math.floor(total / CUP));
+    for(var i=0;i<CUPS;i++){
+      rr(tx + i*26, waterTop + 152, 18, 7, 3.5);
+      ctx.fillStyle = i < filled ? '#2E9BFF' : '#E3ECF9';
+      ctx.fill();
+    }
+    ctx.fillStyle = '#A3B2C6';
+    ctx.font = font(400, 15);
+    ctx.fillText('已喝 ' + filled + ' / ' + CUPS + ' 杯 · 每杯 250 毫升', tx, waterTop + 180);
+
+    divider(waterBottom);
+
+    /* 运动标题 */
+    ctx.fillStyle = '#16233A';
+    ctx.font = font(700, 24);
+    ctx.fillText('今日运动', PAD, exTitleBase);
+
+    if(blocks.length){
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#A3B2C6';
+      ctx.font = font(400, 17);
+      ctx.fillText(blocks.length + ' 项', W-PAD, exTitleBase);
+      ctx.textAlign = 'left';
+    }
+
+    /* 运动条目 */
+    if(!blocks.length){
+      ctx.fillStyle = '#9FADC0';
+      ctx.font = font(400, 20);
+      ctx.fillText('今日暂无运动记录', PAD, groupsTop + 16);
+    } else {
+      blocks.forEach(function(b){
+        var g = b.g, t = g.type, c = colorOf(t.key), top = b.top;
+
+        ctx.beginPath();
+        ctx.arc(PAD + 6, top + 18, 6, 0, Math.PI*2);
+        ctx.fillStyle = c;
+        ctx.fill();
+
+        ctx.fillStyle = '#1B2A41';
+        ctx.font = font(700, 23);
+        ctx.fillText(t.name, PAD + 24, top + 26);
+
+        var sum = t.dist
+          ? '合计 ' + num(g.km) + ' 公里 · ' + num(g.min) + ' 分钟'
+          : '合计 ' + num(g.min) + ' 分钟';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#6F819A';
+        ctx.font = font(500, 18);
+        ctx.fillText(sum, W-PAD, top + 26);
+        ctx.textAlign = 'left';
+
+        if(t.key === 'run'){
+          ctx.fillStyle = '#9AAABF';
+          ctx.font = font(400, 17);
+          ctx.fillText('今日平均配速 ', PAD + 24, top + 54);
+          var pre = '今日平均配速 ';
+          var pw = ctx.measureText(pre).width;
+          ctx.fillStyle = c;
+          ctx.font = font(700, 19);
+          var ptxt = paceText(g.min, g.km) + ' /公里';
+          ctx.fillText(ptxt, PAD + 24 + pw, top + 54);
+        }
+      });
+    }
+
+    /* 底部 */
+    divider(cursor + 26);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#AAB9CC';
+    ctx.font = font(400, 16);
+    ctx.fillText('健康生活助手 · 每一天的小进步都算数', W/2, cursor + 58);
+    ctx.textAlign = 'left';
+
+    /* 圆角裁切 */
+    ctx.globalCompositeOperation = 'destination-in';
+    rr(0, 0, W, H, 26);
+    ctx.fillStyle = '#000';
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+
+    lastDataURL = cv.toDataURL('image/png');
+    el.cardImg.src = lastDataURL;
+  }
+
+  var cardTimer = null;
+  function scheduleCard(){
+    if(cardTimer) clearTimeout(cardTimer);
+    cardTimer = setTimeout(drawCard, 80);
+  }
+
+  function renderAll(){
+    renderHeader();
+    renderWater();
+    renderExercise();
+    scheduleCard();
+  }
+
+  /* ================= 交互：饮水 ================= */
+  document.getElementById('addWaterBtn').addEventListener('click', function(){
+    state.water.push({id:uid(), ts:Date.now(), ml:CUP});
+    persist();
+    renderAll();
+  });
+
+  /* ================= 交互：撤销 ================= */
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('[data-del]') : null;
+    if(!btn) return;
+    var kind = btn.getAttribute('data-del');
+    var id = btn.getAttribute('data-id');
+    if(kind === 'water'){
+      state.water = state.water.filter(function(w){ return w.id !== id; });
+    } else {
+      state.ex = state.ex.filter(function(x){ return x.id !== id; });
+    }
+    persist();
+    renderAll();
+  });
+
+  /* ================= 交互：选择运动项目 & 记录运动 ================= */
+  function toast(msg){
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(el.toast._t);
+    el.toast._t = setTimeout(function(){ el.toast.classList.remove('show'); }, 1800);
+  }
+
+  el.chips.addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('.chip') : null;
+    if(!btn) return;
+    var key = btn.getAttribute('data-key');
+    if(!typeOf(key) || key === pickedType) return;
+    pickedType = key;
+    el.kmIn.value = '';
+    el.minIn.value = '';
+    renderChips();
+  });
+
+  function submitExercise(){
+    var t = typeOf(pickedType);
+    if(!t) return;
+    var min = parseFloat(el.minIn.value);
+    var km = parseFloat(el.kmIn.value);
+
+    if(!(min > 0)){ toast('请填写运动时长（分钟）'); el.minIn.focus(); return; }
+    if(t.dist && !(km > 0)){ toast('请填写运动距离（公里）'); el.kmIn.focus(); return; }
+
+    state.ex.push({
+      id: uid(),
+      ts: Date.now(),
+      type: t.key,
+      km: t.dist ? Math.round(km*100)/100 : 0,
+      min: Math.round(min*10)/10
+    });
+    persist();
+    el.kmIn.value = '';
+    el.minIn.value = '';
+    renderAll();
+    toast('已记录 ' + t.name);
+  }
+
+  el.addExBtn.addEventListener('click', submitExercise);
+  [el.kmIn, el.minIn].forEach(function(inp){
+    inp.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); submitExercise(); }
+    });
+  });
+
+  /* ================= 交互：昵称 ================= */
+  var editBtn = document.getElementById('editNickBtn');
+  var saveNickBtn = document.getElementById('nickSave');
+  var cancelNickBtn = document.getElementById('nickCancel');
+
+  function openNickEditor(){
+    el.nickInput.value = state.nickname;
+    el.nickEditor.classList.remove('hidden');
+    editBtn.classList.add('hidden');
+    el.nickInput.focus();
+    el.nickInput.select();
+  }
+  function closeNickEditor(){
+    el.nickEditor.classList.add('hidden');
+    editBtn.classList.remove('hidden');
+  }
+  editBtn.addEventListener('click', openNickEditor);
+  cancelNickBtn.addEventListener('click', closeNickEditor);
+  saveNickBtn.addEventListener('click', function(){
+    var v = el.nickInput.value.trim();
+    if(!v){ toast('昵称不能为空'); el.nickInput.focus(); return; }
+    state.nickname = v.slice(0, 16);
+    persist();
+    closeNickEditor();
+    renderAll();
+  });
+  el.nickInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); saveNickBtn.click(); }
+    if(e.key === 'Escape'){ closeNickEditor(); }
+  });
+
+  /* ================= 保存图片 ================= */
+  document.getElementById('saveBtn').addEventListener('click', function(){
+    if(!lastDataURL){ drawCard(); }
+    if(!lastDataURL) return;
+    var a = document.createElement('a');
+    a.href = lastDataURL;
+    a.download = '健康生活助手-' + state.date + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast('已生成图片，可长按保存');
+  });
+
+  /* ================= 启动 ================= */
+  state = load();
+  persist();
+  renderAll();
+
+  /* 跨天自动重置 */
+  setInterval(function(){
+    if(state.date !== todayStr()){
+      state = load();
+      persist();
+      renderAll();
+    }
+  }, 60000);
+
+})();
+</script>
+</body>
+</html>
