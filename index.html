@@ -194,6 +194,51 @@
   .save-btn:active{background:#EFF7FF}
   .hint{margin:9px 0 0;text-align:center;font-size:11px;color:#A6B4C7}
 
+  /* ---------- record date ---------- */
+  .rec-date{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .rec-date.in-box{margin-top:0}
+  .rd-lbl{font-size:12px;color:#7C8CA3;font-weight:600;letter-spacing:.2px;flex:0 0 auto}
+  input[type=date]{
+    border:1px solid #E1EAF6;border-radius:10px;background:#F8FBFF;color:#22344E;
+    font-family:inherit;font-size:13px;font-weight:600;padding:6px 9px;outline:none;
+    height:34px;min-width:0;
+  }
+  input[type=date]:focus{border-color:#8FC8FF;background:#fff;box-shadow:0 0 0 3px rgba(46,155,255,.10)}
+  .rec-date input[type=date]{flex:0 1 auto;width:136px;max-width:100%}
+  .today-mini{
+    flex:0 0 auto;border:1px solid #DCEDFF;background:#EDF6FF;color:#2E9BFF;border-radius:99px;
+    font-size:11.5px;font-weight:600;padding:5px 10px 6px;line-height:1;
+  }
+  .today-mini:active{background:#E1EFFF}
+  .today-mini[disabled]{opacity:.42;pointer-events:none}
+  .rd-hint{margin:6px 0 0;font-size:11px;color:#9FADC0;line-height:1.35}
+  .rd-hint.backfill{color:#D4881A;font-weight:600}
+
+  /* ---------- history ---------- */
+  .hist-bar{display:flex;align-items:center;gap:8px}
+  .hist-bar input[type=date]{flex:1;width:auto;text-align:center;font-size:14px;height:38px;border-radius:12px}
+  .day-nav{
+    flex:0 0 auto;width:38px;height:38px;border-radius:12px;border:1px solid #E3ECF8;background:#F8FBFF;
+    color:#5B708C;font-size:20px;line-height:1;display:grid;place-items:center;
+  }
+  .day-nav:active{background:#EDF5FF}
+  .day-nav[disabled]{opacity:.35;pointer-events:none}
+  .hist-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 2px 0;min-height:20px}
+  .hist-meta #histDateLabel{font-size:12.5px;font-weight:600;color:#6F819A}
+  .hist-sum{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  .hs{background:#F7FAFF;border:1px solid #EAF1FA;border-radius:14px;padding:10px 12px;min-width:0}
+  .hs .k{display:block;font-size:11.5px;color:#93A4BA;margin-bottom:3px}
+  .hs b{font-size:22px;font-weight:800;color:#16233A;letter-spacing:-.3px;line-height:1.15}
+  .hs em{font-style:normal;font-size:11.5px;color:#93A4BA;margin-left:3px;font-weight:600}
+  .hs .sub{display:block;margin-top:4px;font-size:11px;color:#9FADC0}
+  .hist-sec{margin-top:14px}
+  .hist-sec-t{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 2px}
+  .hist-sec-t b{font-size:12.5px;font-weight:700;color:#42546C}
+  .hist-sec-t em{font-style:normal;font-size:11.5px;font-weight:600;color:#8FA0B5}
+  .hist-none{margin:5px 0 0;font-size:12px;color:#A6B4C7}
+  .hist-sec .rec{margin-top:5px}
+  .hist-empty{padding:26px 0 16px}
+
   /* ---------- toast ---------- */
   .toast{
     position:fixed;left:50%;bottom:34px;transform:translate(-50%,10px);
@@ -261,6 +306,12 @@
         <p class="cups-note" id="cupsNote">已喝 0 / 8 杯</p>
       </div>
     </div>
+    <div class="rec-date">
+      <span class="rd-lbl">记录日期</span>
+      <input type="date" id="waterDate" aria-label="饮水记录日期">
+      <button type="button" class="today-mini" id="waterTodayBtn">今天</button>
+    </div>
+    <p class="rd-hint" id="waterDateHint">默认记到今天（按北京时间）</p>
     <button class="btn-water" id="addWaterBtn">＋ 喝一杯 · 250 毫升</button>
     <ul class="rec" id="waterList"></ul>
   </section>
@@ -275,6 +326,12 @@
     <div class="chips" id="chips"></div>
 
     <div class="add-box">
+      <div class="rec-date in-box">
+        <span class="rd-lbl">记录日期</span>
+        <input type="date" id="exDate" aria-label="运动记录日期">
+        <button type="button" class="today-mini" id="exTodayBtn">今天</button>
+      </div>
+      <p class="rd-hint" id="exDateHint" style="margin:6px 0 9px">默认记到今天（按北京时间）</p>
       <div class="fields">
         <label class="field" id="kmField">
           <span>运动距离</span>
@@ -308,6 +365,24 @@
     <p class="hint">手机端也可长按上方图片保存到相册</p>
   </section>
 
+  <!-- 历史记录 -->
+  <section class="card" id="historyCard">
+    <div class="sec-hd">
+      <h2>历史记录</h2>
+      <span class="tag" id="histRelTag">今天</span>
+    </div>
+    <div class="hist-bar">
+      <button type="button" class="day-nav" id="histPrev" aria-label="前一天">‹</button>
+      <input type="date" id="histDate" aria-label="选择要查看的日期">
+      <button type="button" class="day-nav" id="histNext" aria-label="后一天">›</button>
+    </div>
+    <div class="hist-meta">
+      <span id="histDateLabel"></span>
+      <button type="button" class="today-mini hidden" id="histTodayBtn">回到今天</button>
+    </div>
+    <div id="histBody"></div>
+  </section>
+
 </div>
 
 <div class="toast" id="toast"></div>
@@ -332,14 +407,53 @@
   var PALETTE = ['#FF7043','#34B27B','#7C6CF0','#F0A63C','#18B6C9'];
 
   /* ================= 工具 ================= */
+  /* ================= 工具（日期统一按北京时间 UTC+8） ================= */
+  var BJ_OFFSET = 8 * 3600 * 1000;
   function pad2(n){ return n<10 ? '0'+n : ''+n; }
-  function todayStr(d){ d = d || new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
-  function dateLabel(){
-    var d = new Date();
-    var wd = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];
-    return (d.getMonth()+1)+'月'+d.getDate()+'日 '+wd;
+
+  function bjDateStr(ts){
+    var d = new Date(Number(ts) + BJ_OFFSET);
+    return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate());
   }
-  function hm(ts){ var d = new Date(ts); return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+  function bjTodayStr(){ return bjDateStr(Date.now()); }
+  function hm(ts){
+    var d = new Date(Number(ts) + BJ_OFFSET);
+    return pad2(d.getUTCHours())+':'+pad2(d.getUTCMinutes());
+  }
+  function parseDateStr(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if(!m) return null;
+    var y = +m[1], mo = +m[2], da = +m[3];
+    var dt = new Date(Date.UTC(y, mo-1, da));
+    if(dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo-1 || dt.getUTCDate() !== da) return null;
+    return dt;
+  }
+  function isDateStr(s){ return !!parseDateStr(s); }
+  function addDays(dateStr, delta){
+    var dt = parseDateStr(dateStr) || parseDateStr(bjTodayStr());
+    dt = new Date(dt.getTime() + delta * 86400000);
+    return dt.getUTCFullYear()+'-'+pad2(dt.getUTCMonth()+1)+'-'+pad2(dt.getUTCDate());
+  }
+  function dateLabelOf(dateStr){
+    var dt = parseDateStr(dateStr) || parseDateStr(bjTodayStr());
+    var wd = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][dt.getUTCDay()];
+    return (dt.getUTCMonth()+1)+'月'+dt.getUTCDate()+'日 '+wd;
+  }
+  function shortDate(dateStr){
+    var dt = parseDateStr(dateStr);
+    return dt ? (dt.getUTCMonth()+1)+'月'+dt.getUTCDate()+'日' : '';
+  }
+  function fullDateLabel(dateStr){
+    var dt = parseDateStr(dateStr);
+    if(!dt) return '';
+    return dt.getUTCFullYear()+'年'+shortDate(dateStr)+' '+dateLabelOf(dateStr).split(' ')[1];
+  }
+  function relLabel(dateStr){
+    var t = bjTodayStr();
+    if(dateStr === t) return '今天';
+    if(dateStr === addDays(t, -1)) return '昨天';
+    return shortDate(dateStr);
+  }
   function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
   function num(n){
     var v = Math.round(n*100)/100;
@@ -374,16 +488,50 @@
     var d = null;
     try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e){ d = null; }
     if(!d || typeof d !== 'object') d = {};
-    if(typeof d.nickname !== 'string' || !d.nickname.trim()) d.nickname = DEFAULT_NICK;
-    if(!d.colors || typeof d.colors !== 'object') d.colors = {};
-    var okColors = TYPES.every(function(t){ return /^#[0-9a-fA-F]{6}$/.test(d.colors[t.key] || ''); });
-    if(!okColors) d.colors = makeColors();
-    if(!Array.isArray(d.water)) d.water = [];
-    if(!Array.isArray(d.ex)) d.ex = [];
-    if('visible' in d) delete d.visible;
-    /* 跨天自动清空当天记录，昵称与配色保留 */
-    if(d.date !== todayStr()){ d.date = todayStr(); d.water = []; d.ex = []; }
-    return d;
+
+    var out = {
+      nickname: (typeof d.nickname === 'string' && d.nickname.trim()) ? d.nickname : DEFAULT_NICK,
+      colors: (d.colors && typeof d.colors === 'object') ? d.colors : {},
+      history: {}
+    };
+    var okColors = TYPES.every(function(t){ return /^#[0-9a-fA-F]{6}$/.test(out.colors[t.key] || ''); });
+    if(!okColors) out.colors = makeColors();
+
+    function pushRec(date, kind, rec){
+      if(!isDateStr(date) || !rec || typeof rec !== 'object') return;
+      if(!out.history[date]) out.history[date] = {water:[], ex:[]};
+      var b = out.history[date];
+      if(!Array.isArray(b[kind])) b[kind] = [];
+      if(!rec.id) rec.id = uid();
+      b[kind].push(rec);
+    }
+
+    /* 新格式：按天保存的历史记录 */
+    if(d.history && typeof d.history === 'object' && !Array.isArray(d.history)){
+      Object.keys(d.history).forEach(function(k){
+        if(!isDateStr(k)) return;
+        var b = d.history[k];
+        if(!b || typeof b !== 'object') return;
+        (Array.isArray(b.water) ? b.water : []).forEach(function(r){ pushRec(k, 'water', r); });
+        (Array.isArray(b.ex) ? b.ex : []).forEach(function(r){ pushRec(k, 'ex', r); });
+      });
+    }
+
+    /* 旧格式（只有当天 water / ex + date）：保留原日期与原数量，迁移到历史中 */
+    var legacyWater = Array.isArray(d.water) ? d.water : [];
+    var legacyEx = Array.isArray(d.ex) ? d.ex : [];
+    if(legacyWater.length || legacyEx.length){
+      var legacyDate = isDateStr(d.date) ? d.date : '';
+      legacyWater.forEach(function(r){
+        var day = legacyDate || (r && isFinite(Number(r.ts)) ? bjDateStr(Number(r.ts)) : bjTodayStr());
+        pushRec(day, 'water', r);
+      });
+      legacyEx.forEach(function(r){
+        var day = legacyDate || (r && isFinite(Number(r.ts)) ? bjDateStr(Number(r.ts)) : bjTodayStr());
+        pushRec(day, 'ex', r);
+      });
+    }
+    return out;
   }
 
   function persist(){
@@ -399,24 +547,46 @@
     return null;
   }
 
-  /* ================= 计算 ================= */
-  function dayWater(){
-    return state.water.reduce(function(a,b){ return a + (Number(b.ml)||0); }, 0);
+  /* ================= 计算（按天） ================= */
+  function emptyDay(){ return {water:[], ex:[]}; }
+  function dayOf(dateStr){
+    var d = state.history[dateStr];
+    if(!d) return emptyDay();
+    if(!Array.isArray(d.water)) d.water = [];
+    if(!Array.isArray(d.ex)) d.ex = [];
+    return d;
   }
-  function recsOf(key){
-    return state.ex.filter(function(e){ return e.type === key; })
+  function dayForWrite(dateStr){
+    var d = state.history[dateStr];
+    if(!d) d = state.history[dateStr] = emptyDay();
+    if(!Array.isArray(d.water)) d.water = [];
+    if(!Array.isArray(d.ex)) d.ex = [];
+    return d;
+  }
+  function pruneDay(dateStr){
+    var d = state.history[dateStr];
+    if(d && (!d.water || !d.water.length) && (!d.ex || !d.ex.length)) delete state.history[dateStr];
+  }
+  function dayWaterOf(day){
+    return (day && Array.isArray(day.water) ? day.water : []).reduce(function(a,b){ return a + (Number(b.ml)||0); }, 0);
+  }
+  function dayWater(){ return dayWaterOf(dayOf(bjTodayStr())); }
+  function recsOf(day, key){
+    return (day && Array.isArray(day.ex) ? day.ex : []).filter(function(e){ return e.type === key; })
       .sort(function(a,b){ return b.ts - a.ts; });
   }
-  function sumOf(key){
-    var recs = recsOf(key), km = 0, min = 0;
+  function sumOf(day, key){
+    var recs = recsOf(day, key), km = 0, min = 0;
     recs.forEach(function(r){ km += Number(r.km)||0; min += Number(r.min)||0; });
     return {recs:recs, km:km, min:min};
   }
-  function groupList(){
+  function groupListOf(day){
+    if(!day) return [];
     return TYPES
-      .map(function(t){ var s = sumOf(t.key); s.type = t; return s; })
+      .map(function(t){ var s = sumOf(day, t.key); s.type = t; return s; })
       .filter(function(s){ return s.recs.length > 0; });
   }
+  function groupList(){ return groupListOf(dayOf(bjTodayStr())); }
 
   /* ================= 渲染：头部 ================= */
   var el = {
@@ -439,13 +609,27 @@
     addExBtn: document.getElementById('addExBtn'),
     cardImg: document.getElementById('cardImg'),
     cardDateTag: document.getElementById('cardDateTag'),
+    waterDate: document.getElementById('waterDate'),
+    waterTodayBtn: document.getElementById('waterTodayBtn'),
+    waterDateHint: document.getElementById('waterDateHint'),
+    exDate: document.getElementById('exDate'),
+    exTodayBtn: document.getElementById('exTodayBtn'),
+    exDateHint: document.getElementById('exDateHint'),
+    histRelTag: document.getElementById('histRelTag'),
+    histDate: document.getElementById('histDate'),
+    histPrev: document.getElementById('histPrev'),
+    histNext: document.getElementById('histNext'),
+    histTodayBtn: document.getElementById('histTodayBtn'),
+    histDateLabel: document.getElementById('histDateLabel'),
+    histBody: document.getElementById('histBody'),
     toast: document.getElementById('toast')
   };
 
   function renderHeader(){
+    var t = bjTodayStr();
     el.nickName.textContent = state.nickname;
-    el.hdSub.textContent = dateLabel();
-    el.cardDateTag.textContent = dateLabel().split(' ')[0];
+    el.hdSub.textContent = dateLabelOf(t);
+    el.cardDateTag.textContent = dateLabelOf(t).split(' ')[0];
   }
 
   /* ================= 渲染：饮水 ================= */
@@ -474,11 +658,12 @@
     el.cups.innerHTML = html;
     el.cupsNote.textContent = '已喝 ' + Math.min(filled, CUPS) + ' / ' + CUPS + ' 杯';
 
-    var recs = state.water.slice().sort(function(a,b){ return b.ts - a.ts; });
+    var today = bjTodayStr();
+    var recs = dayOf(today).water.slice().sort(function(a,b){ return b.ts - a.ts; });
     el.waterList.innerHTML = recs.map(function(w){
       return '<li><span class="t">'+hm(w.ts)+'</span>'
            + '<span class="d">'+(Number(w.ml)||0)+' 毫升</span>'
-           + '<button class="del" data-del="water" data-id="'+w.id+'" aria-label="撤销">×</button></li>';
+           + '<button class="del" data-del="water" data-id="'+w.id+'" data-date="'+today+'" aria-label="撤销">×</button></li>';
     }).join('');
   }
 
@@ -501,21 +686,12 @@
     el.addExBtn.textContent = '＋ 记录 ' + t.name;
   }
 
-  function renderExercise(){
-    renderChips();
-
-    var list = groupList();
-
-    if(!list.length){
-      el.exList.innerHTML = '<div class="empty"><span class="ico">🏃</span>今日暂无运动记录</div>';
-      return;
-    }
-
-    el.exList.innerHTML = list.map(function(g){
+  function exerciseCardsHTML(day, dateStr){
+    var isToday = dateStr === bjTodayStr();
+    return groupListOf(day).map(function(g){
       var t = g.type, c = colorOf(t.key);
-      var sumTxt = t.dist
-        ? '今日合计 ' + num(g.km) + ' 公里 · ' + num(g.min) + ' 分钟'
-        : '今日合计 ' + num(g.min) + ' 分钟';
+      var sumTxt = (isToday ? '今日合计 ' : '当日合计 ')
+        + (t.dist ? num(g.km) + ' 公里 · ' : '') + num(g.min) + ' 分钟';
 
       var head = '<div class="ex-top">'
         + '<span class="dot" style="background:'+c+'"></span>'
@@ -525,7 +701,8 @@
 
       var pace = '';
       if(t.key === 'run'){
-        pace = '<p class="pace">今日平均配速 <b style="color:'+c+'">'+paceText(g.min, g.km)+'</b> /公里</p>';
+        pace = '<p class="pace">' + (isToday ? '今日平均配速 ' : '平均配速 ')
+          + '<b style="color:'+c+'">'+paceText(g.min, g.km)+'</b> /公里</p>';
       }
 
       var rows = g.recs.map(function(r){
@@ -537,12 +714,104 @@
           : '';
         return '<li><span class="t">'+hm(r.ts)+'</span>'
              + '<span class="d">'+detail+extra+'</span>'
-             + '<button class="del" data-del="ex" data-id="'+r.id+'" aria-label="撤销">×</button></li>';
+             + '<button class="del" data-del="ex" data-id="'+r.id+'" data-date="'+dateStr+'" aria-label="撤销">×</button></li>';
       }).join('');
 
       return '<article class="ex" style="border-color:'+hexA(c,.16)+'">'+head+pace
            + '<ul class="rec">'+rows+'</ul></article>';
     }).join('');
+  }
+
+  function renderExercise(){
+    renderChips();
+    var today = bjTodayStr();
+    var list = groupListOf(dayOf(today));
+
+    if(!list.length){
+      el.exList.innerHTML = '<div class="empty"><span class="ico">🏃</span>今日暂无运动记录</div>';
+      return;
+    }
+
+    el.exList.innerHTML = exerciseCardsHTML(dayOf(today), today);
+  }
+
+  /* ================= 渲染：记录日期提示 ================= */
+  function renderDateHints(){
+    var t = bjTodayStr();
+    [[el.waterDate, el.waterDateHint, el.waterTodayBtn],
+     [el.exDate, el.exDateHint, el.exTodayBtn]].forEach(function(row){
+      var v = row[0].value;
+      row[0].setAttribute('max', t);
+      if(isDateStr(v) && v !== t && v < t){
+        row[1].textContent = '将补记到 ' + shortDate(v) + '，不计入今天';
+        row[1].classList.add('backfill');
+      } else if(isDateStr(v) && v > t){
+        row[1].textContent = '不能选择晚于今天的日期';
+        row[1].classList.add('backfill');
+      } else {
+        row[1].textContent = '默认记到今天（按北京时间）';
+        row[1].classList.remove('backfill');
+      }
+      row[2].disabled = (v === t);
+    });
+  }
+
+  /* ================= 渲染：历史记录 ================= */
+  var histDate = '';
+
+  function renderHistory(){
+    var today = bjTodayStr();
+    if(!isDateStr(histDate) || histDate > today) histDate = today;
+
+    el.histDate.value = histDate;
+    el.histDate.setAttribute('max', today);
+    el.histNext.disabled = histDate >= today;
+    el.histTodayBtn.classList.toggle('hidden', histDate === today);
+    el.histDateLabel.textContent = fullDateLabel(histDate);
+    el.histRelTag.textContent = relLabel(histDate);
+
+    var day = state.history[histDate];
+    var water = (day && Array.isArray(day.water)) ? day.water : [];
+    var ex = (day && Array.isArray(day.ex)) ? day.ex : [];
+
+    if(!water.length && !ex.length){
+      el.histBody.innerHTML = '<div class="empty hist-empty"><span class="ico">🗓️</span>暂无记录</div>';
+      return;
+    }
+
+    var total = dayWaterOf(day);
+    var groups = groupListOf(day);
+    var totalMin = ex.reduce(function(a, r){ return a + (Number(r.min) || 0); }, 0);
+    var pct = Math.round(total / TARGET * 100);
+
+    var html = '<div class="hist-sum">'
+      + '<div class="hs"><span class="k">饮水合计</span><div><b>'+total+'</b><em>毫升</em></div>'
+      + '<span class="sub">目标完成 '+pct+'%</span></div>'
+      + '<div class="hs"><span class="k">运动项目</span><div><b>'+groups.length+'</b><em>项</em></div>'
+      + '<span class="sub">共 '+num(totalMin)+' 分钟</span></div>'
+      + '</div>';
+
+    html += '<div class="hist-sec"><p class="hist-sec-t"><b>饮水记录</b><em>'+water.length+' 次 · '+total+' 毫升</em></p>';
+    if(water.length){
+      html += '<ul class="rec">' + water.slice().sort(function(a,b){ return b.ts - a.ts; }).map(function(w){
+        return '<li><span class="t">'+hm(w.ts)+'</span>'
+             + '<span class="d">'+(Number(w.ml)||0)+' 毫升</span>'
+             + '<button class="del" data-del="water" data-id="'+w.id+'" data-date="'+histDate+'" aria-label="撤销">×</button></li>';
+      }).join('') + '</ul>';
+    } else {
+      html += '<p class="hist-none">暂无饮水记录</p>';
+    }
+    html += '</div>';
+
+    html += '<div class="hist-sec"><p class="hist-sec-t"><b>运动记录</b><em>'+groups.length+' 项</em></p>';
+    if(groups.length){
+      html += exerciseCardsHTML(day, histDate);
+    } else {
+      html += '<p class="hist-none">暂无运动记录</p>';
+    }
+    html += '</div>';
+
+    el.histBody.innerHTML = html;
   }
 
   /* ================= 记录卡导出 ================= */
@@ -622,7 +891,7 @@
     ctx.fillText(state.nickname, PAD+92, 62, W - PAD*2 - 92);
     ctx.fillStyle = '#8194AC';
     ctx.font = font(400, 19);
-    ctx.fillText(dateLabel() + '  ·  健康生活助手', PAD+92, 96);
+    ctx.fillText(dateLabelOf(bjTodayStr()) + '  ·  健康生活助手', PAD+92, 96);
 
     /* 分割线 */
     function divider(y){
@@ -782,14 +1051,20 @@
     renderHeader();
     renderWater();
     renderExercise();
+    renderDateHints();
+    renderHistory();
     scheduleCard();
   }
 
   /* ================= 交互：饮水 ================= */
   document.getElementById('addWaterBtn').addEventListener('click', function(){
-    state.water.push({id:uid(), ts:Date.now(), ml:CUP});
+    var v = el.waterDate.value;
+    if(!isDateStr(v)){ toast('请选择饮水记录日期'); el.waterDate.focus(); return; }
+    if(v > bjTodayStr()){ toast('记录日期不能晚于今天'); return; }
+    dayForWrite(v).water.push({id:uid(), ts:Date.now(), ml:CUP});
     persist();
     renderAll();
+    toast(v === bjTodayStr() ? '已记录 250 毫升' : '已补记到 ' + shortDate(v) + ' · 250 毫升');
   });
 
   /* ================= 交互：撤销 ================= */
@@ -798,11 +1073,15 @@
     if(!btn) return;
     var kind = btn.getAttribute('data-del');
     var id = btn.getAttribute('data-id');
+    var date = btn.getAttribute('data-date') || bjTodayStr();
+    var d = state.history[date];
+    if(!d) return;
     if(kind === 'water'){
-      state.water = state.water.filter(function(w){ return w.id !== id; });
+      d.water = d.water.filter(function(w){ return w.id !== id; });
     } else {
-      state.ex = state.ex.filter(function(x){ return x.id !== id; });
+      d.ex = d.ex.filter(function(x){ return x.id !== id; });
     }
+    pruneDay(date);
     persist();
     renderAll();
   });
@@ -835,7 +1114,11 @@
     if(!(min > 0)){ toast('请填写运动时长（分钟）'); el.minIn.focus(); return; }
     if(t.dist && !(km > 0)){ toast('请填写运动距离（公里）'); el.kmIn.focus(); return; }
 
-    state.ex.push({
+    var v = el.exDate.value;
+    if(!isDateStr(v)){ toast('请选择运动记录日期'); el.exDate.focus(); return; }
+    if(v > bjTodayStr()){ toast('记录日期不能晚于今天'); return; }
+
+    dayForWrite(v).ex.push({
       id: uid(),
       ts: Date.now(),
       type: t.key,
@@ -846,7 +1129,7 @@
     el.kmIn.value = '';
     el.minIn.value = '';
     renderAll();
-    toast('已记录 ' + t.name);
+    toast('已记录 ' + t.name + (v === bjTodayStr() ? '' : ' · 记到 ' + shortDate(v)));
   }
 
   el.addExBtn.addEventListener('click', submitExercise);
@@ -854,6 +1137,45 @@
     inp.addEventListener('keydown', function(e){
       if(e.key === 'Enter'){ e.preventDefault(); submitExercise(); }
     });
+  });
+
+  /* ================= 交互：记录日期 ================= */
+  [el.waterDate, el.exDate].forEach(function(inp){
+    inp.addEventListener('input', renderDateHints);
+    inp.addEventListener('change', renderDateHints);
+  });
+  el.waterTodayBtn.addEventListener('click', function(){
+    el.waterDate.value = bjTodayStr();
+    renderDateHints();
+  });
+  el.exTodayBtn.addEventListener('click', function(){
+    el.exDate.value = bjTodayStr();
+    renderDateHints();
+  });
+
+  /* ================= 交互：历史记录 ================= */
+  el.histPrev.addEventListener('click', function(){
+    histDate = addDays(histDate || bjTodayStr(), -1);
+    renderHistory();
+  });
+  el.histNext.addEventListener('click', function(){
+    var today = bjTodayStr();
+    if(histDate >= today) return;
+    histDate = addDays(histDate, 1);
+    if(histDate > today) histDate = today;
+    renderHistory();
+  });
+  el.histTodayBtn.addEventListener('click', function(){
+    histDate = bjTodayStr();
+    renderHistory();
+  });
+  el.histDate.addEventListener('change', function(){
+    var today = bjTodayStr();
+    var v = el.histDate.value;
+    if(!isDateStr(v)){ el.histDate.value = histDate || today; return; }
+    if(v > today){ toast('不能查看未来的日期'); v = today; }
+    histDate = v;
+    renderHistory();
   });
 
   /* ================= 交互：昵称 ================= */
@@ -893,7 +1215,7 @@
     if(!lastDataURL) return;
     var a = document.createElement('a');
     a.href = lastDataURL;
-    a.download = '健康生活助手-' + state.date + '.png';
+    a.download = '健康生活助手-' + bjTodayStr() + '.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -903,16 +1225,23 @@
   /* ================= 启动 ================= */
   state = load();
   persist();
+  var initToday = bjTodayStr();
+  el.waterDate.value = initToday;
+  el.exDate.value = initToday;
+  histDate = initToday;
   renderAll();
 
-  /* 跨天自动重置 */
+  /* 跨天时“今天”切到新的一天，旧的一天保留在历史记录中 */
+  var lastToday = initToday;
   setInterval(function(){
-    if(state.date !== todayStr()){
-      state = load();
-      persist();
-      renderAll();
-    }
-  }, 60000);
+    var nowToday = bjTodayStr();
+    if(nowToday === lastToday) return;
+    if(el.waterDate.value === lastToday) el.waterDate.value = nowToday;
+    if(el.exDate.value === lastToday) el.exDate.value = nowToday;
+    if(histDate === lastToday) histDate = nowToday;
+    lastToday = nowToday;
+    renderAll();
+  }, 30000);
 
 })();
 </script>
