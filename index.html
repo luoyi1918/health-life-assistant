@@ -38,6 +38,12 @@
   }
   .who{flex:1;min-width:0}
   .brand{margin:0 0 4px;font-size:11px;font-weight:600;color:#93A6BF;letter-spacing:1.2px;line-height:1.2}
+  .ver{
+    display:inline-block;margin-left:6px;padding:1px 6px 2px;
+    font-size:9.5px;font-weight:700;letter-spacing:.3px;line-height:1.15;
+    color:#5E9FE6;background:#EEF6FF;border:1px solid #DCEDFF;border-radius:99px;
+    vertical-align:1px;
+  }
   .name-row{display:flex;align-items:center;gap:9px;min-width:0}
   .name-row h1{
     margin:0;font-size:18.5px;font-weight:700;letter-spacing:.2px;
@@ -254,6 +260,7 @@
     .cups i{width:13px}
   }
 </style>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body>
 
@@ -264,7 +271,7 @@
     <div class="hd">
       <div class="avatar">🌱</div>
       <div class="who">
-        <p class="brand">健康生活助手</p>
+        <p class="brand">健康生活助手<span class="ver" title="页面版本">v0.2A</span></p>
         <div class="name-row">
           <h1 id="nickName">健康生活小助手</h1>
           <button class="edit-btn" id="editNickBtn">编辑</button>
